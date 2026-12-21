@@ -9,9 +9,10 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/macOS-14%2B-007AFF?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+" />
+  <img src="https://img.shields.io/badge/macOS-14%2B%20(Universal)-007AFF?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+ Universal" />
   <img src="https://img.shields.io/badge/Swift-6-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 6" />
   <img src="https://img.shields.io/badge/AI-Local%20Ollama-111111?style=flat-square" alt="Local Ollama" />
+  <a href="https://github.com/cmd-christopher/FolderMonitor/releases/latest"><img src="https://img.shields.io/github/v/release/cmd-christopher/FolderMonitor?style=flat-square&label=Download%20DMG" alt="Latest Release" /></a>
   <a href="https://github.com/cmd-christopher/FolderMonitor/actions/workflows/ci.yml"><img src="https://github.com/cmd-christopher/FolderMonitor/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT License" /></a>
 </p>
@@ -94,9 +95,35 @@ Pick any model installed on your local or LAN Ollama server, tune sync stability
 
 ## Quick Start
 
-### 1. Prerequisites
+### Option A: Download the `.dmg` Installer (Recommended)
 
-- **macOS 14 (Sonoma) or later** with **Xcode** (for building from source)
+1. Download the latest Universal macOS installer (**Apple Silicon + Intel**) from **[GitHub Releases](https://github.com/cmd-christopher/FolderMonitor/releases/latest)**.
+2. Open the `.dmg` and drag **FolderMonitor** into your **Applications** folder.
+3. Because this open-source build is ad-hoc signed rather than Apple Developer notarized, clear macOS quarantine once in Terminal before first launch:
+   ```bash
+   xattr -cr /Applications/FolderMonitor.app
+   ```
+4. Launch **FolderMonitor** from Applications or Spotlight.
+
+### Option B: Build From Source (Xcode Required)
+
+```bash
+git clone https://github.com/cmd-christopher/FolderMonitor.git
+cd FolderMonitor
+
+# Build release FolderMonitor.app (with generated AppIcon.icns) and install to /Applications
+./scripts/build_app.sh --install
+
+# Or build a Universal drag-to-Applications DMG locally
+./scripts/build_dmg.sh --universal
+
+# Launch FolderMonitor
+open /Applications/FolderMonitor.app
+```
+
+### Install OCR & Local AI Prerequisites
+
+- **macOS 14 (Sonoma) or later**
 - **Homebrew OCR tools** (for the OCR PDF action):
   ```bash
   brew install ocrmypdf poppler tesseract
@@ -108,22 +135,7 @@ Pick any model installed on your local or LAN Ollama server, tune sync stability
   # or: ollama pull qwen2.5:14b / ollama pull llama3.2
   ```
 
-### 2. Build & Install
-
-```bash
-git clone https://github.com/cmd-christopher/FolderMonitor.git
-cd FolderMonitor
-
-# Build release FolderMonitor.app (with generated AppIcon.icns) and install to /Applications
-./scripts/build_app.sh --install
-
-# Launch FolderMonitor
-open /Applications/FolderMonitor.app
-```
-
-> **Note on code signing:** `scripts/build_app.sh` ad-hoc signs the locally built `.app` bundle, which works seamlessly when compiled on your own Mac. (If you distribute a pre-built bundle across Macs without Apple Developer notarization, macOS Gatekeeper will require clearing quarantine or right-clicking → Open.)
-
-### 3. Configure Your First Folder
+### Configure Your First Folder
 
 1. Click **Add Watched Folder…** in the sidebar and choose your scanner or inbox folder (if you have `~/SynologyDrive/Scanner`, a one-click preset appears automatically).
 2. Confirm your Ollama model and tool paths under **General & AI**.

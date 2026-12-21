@@ -6,6 +6,10 @@ DIST_DIR="$ROOT_DIR/dist"
 APP_NAME="FolderMonitor"
 APP_BUNDLE="$DIST_DIR/$APP_NAME.app"
 INSTALL_TO_APPS=false
+UNIVERSAL=false
+VERSION="${VERSION:-1.0.0}"
+BUILD_NUMBER="${BUILD_NUMBER:-1}"
+CODESIGN_IDENTITY="${CODESIGN_IDENTITY:--}"
 
 if [[ -z "${DEVELOPER_DIR:-}" && -d "/Applications/Xcode.app/Contents/Developer" ]]; then
   export DEVELOPER_DIR="/Applications/Xcode.app/Contents/Developer"
@@ -16,20 +20,33 @@ for arg in "$@"; do
     --install)
       INSTALL_TO_APPS=true
       ;;
+    --universal)
+      UNIVERSAL=true
+      ;;
+    --version=*)
+      VERSION="${arg#*=}"
+      ;;
   esac
 done
 
-echo "==> Building $APP_NAME (release)..."
 cd "$ROOT_DIR"
-swift build -c release
 
-BIN_PATH="$(swift build -c release --show-bin-path)/$APP_NAME"
+if [[ "$UNIVERSAL" == true ]]; then
+  echo "==> Building $APP_NAME (universal release: arm64 + x86_64)..."
+  swift build -c release --arch arm64 --arch x86_64
+  BIN_PATH="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/$APP_NAME"
+else
+  echo "==> Building $APP_NAME (native release)..."
+  swift build -c release
+  BIN_PATH="$(swift build -c release --show-bin-path)/$APP_NAME"
+fi
+
 if [[ ! -x "$BIN_PATH" ]]; then
   echo "Error: compiled binary not found at $BIN_PATH" >&2
   exit 1
 fi
 
-echo "==> Assembling $APP_BUNDLE..."
+echo "==> Assembling $APP_BUNDLE (v$VERSION)..."
 rm -rf "$APP_BUNDLE"
 mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources"
 
@@ -39,7 +56,7 @@ chmod +x "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 echo "==> Generating AppIcon.icns..."
 swift "$ROOT_DIR/scripts/generate_icon.swift" "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
 
-cat > "$APP_BUNDLE/Contents/Info.plist" <<'PLIST'
+cat > "$APP_BUNDLE/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -61,9 +78,9 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<'PLIST'
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.0</string>
+    <string>${VERSION}</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>${BUILD_NUMBER}</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>LSUIElement</key>
@@ -81,10 +98,15 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<'PLIST'
 </plist>
 PLIST
 
-echo "==> Ad-hoc code signing $APP_BUNDLE..."
-codesign --force --deep --sign - "$APP_BUNDLE"
+echo "==> Code signing $APP_BUNDLE (identity: $CODESIGN_IDENTITY)..."
+if [[ "$CODESIGN_IDENTITY" == "-" ]]; then
+  codesign --force --deep --sign - "$APP_BUNDLE"
+else
+  codesign --force --deep --options runtime --timestamp --sign "$CODESIGN_IDENTITY" "$APP_BUNDLE"
+fi
 
 echo "==> Built: $APP_BUNDLE"
+lipo -info "$APP_BUNDLE/Contents/MacOS/$APP_NAME" || true
 
 if [[ "$INSTALL_TO_APPS" == true ]]; then
   echo "==> Installing to /Applications/$APP_NAME.app..."

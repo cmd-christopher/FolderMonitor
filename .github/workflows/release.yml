@@ -1,0 +1,49 @@
+name: Release DMG
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build Universal macOS DMG & Publish Release
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract version from tag
+        id: meta
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Run tests
+        run: swift test
+
+      - name: Build Universal DMG
+        run: |
+          chmod +x scripts/build_app.sh scripts/build_dmg.sh scripts/generate_icon.swift scripts/generate_dmg_bg.swift
+          ./scripts/build_dmg.sh --universal --version="${{ steps.meta.outputs.version }}"
+
+      - name: Create GitHub Release (if not already published)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          DMG="dist/FolderMonitor-${{ steps.meta.outputs.version }}-universal.dmg"
+          SUMS="dist/SHA256SUMS.txt"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release ${TAG} already exists; keeping existing assets."
+          else
+            gh release create "$TAG" "$DMG" "$SUMS" \
+              --title "FolderMonitor ${TAG}" \
+              --generate-notes
+          fi
