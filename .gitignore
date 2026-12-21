@@ -1,0 +1,11 @@
+.DS_Store
+/.build
+/build
+/dist
+/.swiftpm
+/xcuserdata/
+*.xcodeproj
+*.xcworkspace
+*.app
+*.icns
+*.iconset
