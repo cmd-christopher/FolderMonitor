@@ -178,3 +178,28 @@ public struct WatchedFolderRule: Identifiable, Codable, Hashable, Sendable {
         )
     }
 }
+
+extension FileFilter {
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        allowedExtensions = try c.value(.allowedExtensions, default: allowedExtensions)
+        ignoreHiddenFiles = try c.value(.ignoreHiddenFiles, default: ignoreHiddenFiles)
+        ignorePatterns = try c.value(.ignorePatterns, default: ignorePatterns)
+        filenameRegex = try c.value(.filenameRegex, default: filenameRegex)
+    }
+}
+
+extension WatchedFolderRule {
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let id = try c.decode(UUID.self, forKey: .id)
+        let name = try c.decode(String.self, forKey: .name)
+        let folderPath = try c.decode(String.self, forKey: .folderPath)
+        let actions = try c.decode([FolderAction].self, forKey: .actions)
+        self.init(id: id, name: name, folderPath: folderPath, actions: actions)
+        isEnabled = try c.value(.isEnabled, default: isEnabled)
+        includeSubfolders = try c.value(.includeSubfolders, default: includeSubfolders)
+        fileFilter = try c.value(.fileFilter, default: fileFilter)
+    }
+}

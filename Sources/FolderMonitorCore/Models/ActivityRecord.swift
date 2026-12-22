@@ -81,6 +81,10 @@ public struct ActivityRecord: Identifiable, Codable, Hashable, Sendable {
     public var transforms: [FileTransformRecord]
     public var undoneAt: Date?
     public var isDryRun: Bool
+    /// Automatic retries already made for a failed job.
+    public var retryCount: Int?
+    /// When a failed job will next be retried automatically; nil if no retry is scheduled.
+    public var nextRetryAt: Date?
 
     public init(
         id: UUID = UUID(),
@@ -126,6 +130,10 @@ public struct ActivityRecord: Identifiable, Codable, Hashable, Sendable {
 
     public var wasMoved: Bool {
         transforms.contains { $0.kind == .move }
+    }
+
+    public var canRetry: Bool {
+        status == .failed && !isDryRun && undoneAt == nil && FileManager.default.fileExists(atPath: currentPath)
     }
 
     public var canUndoPathChange: Bool {

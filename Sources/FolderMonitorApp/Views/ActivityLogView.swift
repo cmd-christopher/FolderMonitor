@@ -148,6 +148,14 @@ struct ActivityLogView: View {
                             let dur = finished.timeIntervalSince(record.startedAt)
                             Text(String(format: "%.1fs", max(0, dur)))
                         }
+                        if let nextRetry = record.nextRetryAt {
+                            Label(
+                                nextRetry > Date()
+                                    ? "Retries at \(nextRetry.formatted(date: .omitted, time: .shortened))"
+                                    : "Retrying soon",
+                                systemImage: "clock.arrow.circlepath"
+                            )
+                        }
                     }
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
@@ -156,6 +164,16 @@ struct ActivityLogView: View {
                 Spacer()
 
                 HStack(spacing: 6) {
+                    if record.canRetry {
+                        Button {
+                            model.retryRecord(id: record.id)
+                        } label: {
+                            Label("Retry", systemImage: "arrow.clockwise")
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                    }
+
                     if record.canUndoPathChange {
                         Button {
                             model.undoRecord(id: record.id)

@@ -30,6 +30,8 @@ public final class AppModel {
 
     private var coordinator: MonitorCoordinator!
     private var didBootstrap = false
+    /// False if the settings file couldn't be read, so nothing is saved without the user asking.
+    private var settingsAreReadable = true
 
     public static let defaultSynologyScannerPath: String = {
         ("~/SynologyDrive/Scanner" as NSString).expandingTildeInPath
@@ -95,6 +97,11 @@ public final class AppModel {
         let (loadedConfig, loadedHistory) = await coordinator.bootstrap()
         self.config = loadedConfig
         self.history = loadedHistory
+        let configLoadIssue = await coordinator.configLoadIssue
+        self.settingsAreReadable = configLoadIssue == nil
+        if let configLoadIssue {
+            errorMessage = configLoadIssue
+        }
         self.watcherStatuses = await coordinator.currentWatcherStatuses()
         self.activeJob = await coordinator.currentActiveJob()
 
@@ -274,10 +281,21 @@ public final class AppModel {
         }
     }
 
+    public func retryRecord(id: UUID) {
+        Task {
+            do {
+                try await coordinator.retryRecord(id: id)
+                showBanner("Queued for another try.")
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
+
     public func clearHistory() {
         Task {
             await coordinator.clearHistory()
-            self.history.removeAll()
+            self.history = await coordinator.currentHistory()
         }
     }
 
@@ -312,7 +330,7 @@ public final class AppModel {
 
             // If selected default model isn't installed, auto-pick a sensible available model
             let nonEmbed = models.filter { !$0.isEmbeddingModel }
-            if !nonEmbed.isEmpty && !nonEmbed.contains(where: { $0.name == config.globalSettings.defaultOllamaModel }) {
+            if settingsAreReadable && !nonEmbed.isEmpty && !nonEmbed.contains(where: { $0.name == config.globalSettings.defaultOllamaModel }) {
                 if let preferred = nonEmbed.first(where: { $0.name.lowercased().contains("gemma") })
                     ?? nonEmbed.first(where: { $0.name.lowercased().contains("qwen") })
                     ?? nonEmbed.first(where: { $0.name.lowercased().contains("llama") })

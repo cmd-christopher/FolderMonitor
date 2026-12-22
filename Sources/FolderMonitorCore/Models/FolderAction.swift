@@ -300,3 +300,64 @@ public struct FolderAction: Identifiable, Codable, Hashable, Sendable {
         FolderAction(kind: .notify(NotifyActionConfig()))
     }
 }
+
+extension OCRActionConfig {
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        skipIfHasText = try c.value(.skipIfHasText, default: skipIfHasText)
+        minCharsPerPage = try c.value(.minCharsPerPage, default: minCharsPerPage)
+        deskew = try c.value(.deskew, default: deskew)
+        rotatePages = try c.value(.rotatePages, default: rotatePages)
+        keepBackup = try c.value(.keepBackup, default: keepBackup)
+        outputType = try c.value(.outputType, default: outputType)
+        forceOCR = try c.value(.forceOCR, default: forceOCR)
+    }
+}
+
+extension SmartRenameActionConfig {
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        modelOverride = try c.decodeIfPresent(String.self, forKey: .modelOverride)
+        namingFormat = try c.value(.namingFormat, default: namingFormat)
+        customFormatTemplate = try c.value(.customFormatTemplate, default: customFormatTemplate)
+        dateSource = try c.value(.dateSource, default: dateSource)
+        maxFilenameLength = try c.value(.maxFilenameLength, default: maxFilenameLength)
+        customInstructions = try c.value(.customInstructions, default: customInstructions)
+        useVisionFallbackIfNoText = try c.value(.useVisionFallbackIfNoText, default: useVisionFallbackIfNoText)
+        skipIfAlreadyDated = try c.value(.skipIfAlreadyDated, default: skipIfAlreadyDated)
+        maxPagesToInspect = try c.value(.maxPagesToInspect, default: maxPagesToInspect)
+    }
+}
+
+extension MoveCopyActionConfig {
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        mode = try c.value(.mode, default: mode)
+        destinationFolder = try c.value(.destinationFolder, default: destinationFolder)
+        conflictPolicy = try c.value(.conflictPolicy, default: conflictPolicy)
+        createDestinationIfMissing = try c.value(.createDestinationIfMissing, default: createDestinationIfMissing)
+    }
+}
+
+extension ShellScriptActionConfig {
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        script = try c.value(.script, default: script)
+        timeoutSeconds = try c.value(.timeoutSeconds, default: timeoutSeconds)
+        continueOnError = try c.value(.continueOnError, default: continueOnError)
+    }
+}
+
+extension NotifyActionConfig {
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        notifyOnSuccess = try c.value(.notifyOnSuccess, default: notifyOnSuccess)
+        notifyOnError = try c.value(.notifyOnError, default: notifyOnError)
+        playSound = try c.value(.playSound, default: playSound)
+    }
+}

@@ -64,3 +64,30 @@ public struct AppConfig: Codable, Hashable, Sendable {
         self.rules = rules
     }
 }
+
+extension GlobalSettings {
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        ollamaBaseURL = try c.value(.ollamaBaseURL, default: ollamaBaseURL)
+        defaultOllamaModel = try c.value(.defaultOllamaModel, default: defaultOllamaModel)
+        ollamaTimeoutSeconds = try c.value(.ollamaTimeoutSeconds, default: ollamaTimeoutSeconds)
+        stabilityWaitSeconds = try c.value(.stabilityWaitSeconds, default: stabilityWaitSeconds)
+        stabilityMaxWaitSeconds = try c.value(.stabilityMaxWaitSeconds, default: stabilityMaxWaitSeconds)
+        notificationsEnabled = try c.value(.notificationsEnabled, default: notificationsEnabled)
+        launchAtLogin = try c.value(.launchAtLogin, default: launchAtLogin)
+        showDockIcon = try c.value(.showDockIcon, default: showDockIcon)
+        isPaused = try c.value(.isPaused, default: isPaused)
+        customToolPaths = try c.value(.customToolPaths, default: customToolPaths)
+    }
+}
+
+extension AppConfig {
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let rules = try c.decode([WatchedFolderRule].self, forKey: .rules)
+        self.init(rules: rules)
+        schemaVersion = try c.value(.schemaVersion, default: schemaVersion)
+        globalSettings = try c.value(.globalSettings, default: globalSettings)
+    }
+}

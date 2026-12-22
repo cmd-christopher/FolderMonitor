@@ -40,7 +40,7 @@ flowchart LR
     E --> F["🔔 macOS Notification<br/>& One-Click Undo Log"]
 ```
 
-1. **Watches only new arrivals by default** — Enabling a rule snapshots existing files so nothing in your folder is unexpectedly touched. Whenever you want to catch up on older files, click **Process Existing Files**.
+1. **Watches only new arrivals by default** — Enabling a rule snapshots existing files so nothing in your folder is unexpectedly touched. Files that arrive later while FolderMonitor is closed or paused are caught up on when it's running again. Whenever you want to catch up on older files, click **Process Existing Files**.
 2. **Waits for scanners and cloud sync to finish** — Ignores hidden and sync temp files (`.tmp`, `.part`, `.SynologyWorkingDirectory`, `.ocr_tmp`, `.DS_Store`), detects cloud Files-On-Demand placeholders, and verifies PDF headers (`%PDF-`) and trailers (`%%EOF`) before processing.
 3. **Runs an ordered, composable pipeline** — Reorder, enable, or disable actions per folder, and preview changes safely with **Test on Sample File… (Dry Run)** before touching a single real document.
 4. **Lives quietly in your menu bar** — Close the Settings window anytime and FolderMonitor stays running in the background with optional Launch at Login.
@@ -89,6 +89,7 @@ Pick any model installed on your local or LAN Ollama server, tune sync stability
   | **Run Shell Script** | Executes `/bin/zsh` scripts receiving the file path as `$1` plus `FM_FILE_PATH`, `FM_ORIGINAL_PATH`, `FM_FILE_NAME`, `FM_FOLDER_PATH`, `FM_RULE_NAME`, `FM_OCR_PERFORMED`, and `FM_RENAMED` |
   | **macOS Notification** | Sends native macOS notifications on completion and/or errors |
 - **Loop-Proof & Reversible**: Tracks self-initiated writes/inodes so OCR and renaming never re-trigger the watcher, and keeps persistent rename/move history with one-click **Undo**.
+- **Retries Failures**: If Ollama or a destination is unavailable, the file is retried automatically (after 1, 5, and 15 minutes, then 1 and 6 hours), or on demand with **Retry** in the Activity Log. Rules that already ran a script or made a copy are only retried by hand, so side effects don't repeat.
 - **Native SwiftUI Footprint**: Built with Swift 6, SwiftUI, FSEvents, PDFKit, and `SMAppService` — no Electron runtime or background Docker containers required.
 
 ---
